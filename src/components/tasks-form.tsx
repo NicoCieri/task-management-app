@@ -1,0 +1,92 @@
+"use client";
+
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useForm, useWatch } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { DESCRIPTION_MAX_LENGTH } from "@/constants";
+import { Task } from "@/types";
+import { taskSchema, TaskFormValues } from "@/schemas";
+
+interface TasksFormProps {
+  onSubmit: (task: Task) => void;
+}
+
+export const TasksForm = ({ onSubmit }: TasksFormProps) => {
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<TaskFormValues>({
+    resolver: yupResolver(taskSchema),
+    defaultValues: { title: "", description: "", deadline: "" },
+  });
+
+  const description = useWatch({ control, name: "description" });
+  const descriptionLength = description?.length ?? 0;
+
+  const submit = (values: TaskFormValues) => {
+    onSubmit({
+      id: crypto.randomUUID(),
+      title: values.title,
+      description: values.description || undefined,
+      deadline: values.deadline || undefined,
+      completed: false,
+    });
+    reset();
+  };
+
+  return (
+    <form onSubmit={handleSubmit(submit)} noValidate>
+      <FieldGroup>
+        <Field data-invalid={!!errors.title}>
+          <FieldLabel htmlFor="title">Title</FieldLabel>
+          <Input
+            id="title"
+            aria-invalid={!!errors.title}
+            {...register("title")}
+          />
+          <FieldError errors={[errors.title]} />
+        </Field>
+
+        <Field data-invalid={!!errors.description}>
+          <FieldLabel htmlFor="description">Description</FieldLabel>
+          <Textarea
+            id="description"
+            aria-invalid={!!errors.description}
+            maxLength={DESCRIPTION_MAX_LENGTH}
+            {...register("description")}
+          />
+          <p className="text-right text-xs text-muted-foreground">
+            {descriptionLength}/{DESCRIPTION_MAX_LENGTH}
+          </p>
+          <FieldError errors={[errors.description]} />
+        </Field>
+
+        <Field data-invalid={!!errors.deadline}>
+          <FieldLabel htmlFor="deadline">Deadline</FieldLabel>
+          <Input
+            id="deadline"
+            type="datetime-local"
+            aria-invalid={!!errors.deadline}
+            {...register("deadline")}
+          />
+          <FieldError errors={[errors.deadline]} />
+        </Field>
+
+        <Button type="submit" disabled={isSubmitting}>
+          Create task
+        </Button>
+      </FieldGroup>
+    </form>
+  );
+};

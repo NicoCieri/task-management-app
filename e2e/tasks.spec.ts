@@ -1,0 +1,51 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const openAddTaskDialog = async (page: Page) => {
+  const addButton = page.getByRole("button", { name: /add task/i });
+  const dialog = page.getByRole("dialog");
+
+  await addButton.click();
+  await expect(dialog).toBeVisible();
+
+  return dialog;
+};
+
+test.describe("Task management", () => {
+  test("displays the empty state initially", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.getByText(/no tasks yet/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /add task/i })).toBeVisible();
+  });
+
+  test("should create a task and display it in the pending list", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const dialog = await openAddTaskDialog(page);
+
+    await dialog.getByLabel("Title").fill("Send challenge");
+    await dialog.getByLabel("Description").fill("Cover the form");
+    await dialog.getByLabel(/deadline/i).fill("2026-11-30T11:15");
+    await dialog.getByRole("button", { name: /create task/i }).click();
+
+    await expect(dialog).not.toBeVisible();
+    await expect(page.getByText("Send challenge")).toBeVisible();
+    await expect(page.getByText("Cover the form")).toBeVisible();
+    await expect(page.getByText(/Nov 30, 2026, 11:15 AM/)).toBeVisible();
+  });
+
+  test("should prevent creating a task without a title", async ({ page }) => {
+    await page.goto("/");
+
+    const dialog = await openAddTaskDialog(page);
+    const titleInput = dialog.getByLabel("Title");
+
+    await dialog.getByRole("button", { name: /create task/i }).click();
+
+    await expect(titleInput).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByText("Title is required")).toBeVisible();
+    await expect(dialog).toBeVisible();
+  });
+});
