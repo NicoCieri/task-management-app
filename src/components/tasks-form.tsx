@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DESCRIPTION_MAX_LENGTH } from "@/constants";
 import { Task } from "@/types";
 import { taskSchema, TaskFormValues } from "@/schemas";
+import { createId } from "@/utils/id";
 
 interface TasksFormProps {
   onSubmit: (task: Task) => void;
@@ -36,7 +37,7 @@ export const TasksForm = ({ onSubmit }: TasksFormProps) => {
 
   const submit = (values: TaskFormValues) => {
     onSubmit({
-      id: crypto.randomUUID(),
+      id: createId(),
       title: values.title,
       description: values.description || undefined,
       deadline: values.deadline || undefined,
