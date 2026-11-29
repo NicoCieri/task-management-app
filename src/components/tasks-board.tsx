@@ -7,10 +7,10 @@ import { useState } from "react";
 import { ResponsiveModal } from "@/components/responsive-modal";
 import { Task } from "@/types";
 import { useTasks } from "@/hooks/useTasks";
-import { TasksList } from "./tasks-list";
+import { TasksTabs } from "./tasks-tabs";
 
 export const TasksBoard = () => {
-  const { tasks, addTask } = useTasks();
+  const { tasks, addTask, toggleTask } = useTasks();
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const handleSubmit = (task: Task) => {
@@ -39,7 +39,7 @@ export const TasksBoard = () => {
         <TasksForm onSubmit={handleSubmit} />
       </ResponsiveModal>
 
-      <TasksList tasks={tasks} />
+      <TasksTabs tasks={tasks} toggleTask={toggleTask} />
     </div>
   );
 };

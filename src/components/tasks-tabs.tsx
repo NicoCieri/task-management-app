@@ -1,0 +1,54 @@
+import { TabCountBadge } from "./tab-count-badge";
+import { TasksList } from "./tasks-list";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import { Task } from "@/types";
+
+interface TasksTabsProps {
+  tasks: Task[];
+  toggleTask: (id: string) => void;
+}
+
+export const TasksTabs = ({ tasks, toggleTask }: TasksTabsProps) => {
+  const pendingTasks = tasks.filter((task) => !task.completed);
+  const completedTasks = tasks.filter((task) => task.completed);
+
+  return (
+    <Tabs defaultValue="all" className="w-full mt-4">
+      <TabsList className="bg-white w-full">
+        <TabsTrigger value="all" className="group">
+          All <TabCountBadge count={tasks.length} />
+        </TabsTrigger>
+        <TabsTrigger value="pending" className="group">
+          Pending <TabCountBadge count={pendingTasks.length} />
+        </TabsTrigger>
+        <TabsTrigger value="completed" className="group">
+          Completed <TabCountBadge count={completedTasks.length} />
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="all">
+        <TasksList
+          tasks={tasks}
+          emptyMessage="No tasks yet"
+          toggleTask={toggleTask}
+        />
+      </TabsContent>
+
+      <TabsContent value="pending">
+        <TasksList
+          tasks={pendingTasks}
+          emptyMessage="No pending tasks here"
+          toggleTask={toggleTask}
+        />
+      </TabsContent>
+
+      <TabsContent value="completed">
+        <TasksList
+          tasks={completedTasks}
+          emptyMessage="No completed tasks yet"
+          toggleTask={toggleTask}
+        />
+      </TabsContent>
+    </Tabs>
+  );
+};

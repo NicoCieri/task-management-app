@@ -7,8 +7,16 @@ export const useTasks = () => {
   const [tasks, setTasks] = useState<Task[]>([]);
 
   const addTask = (task: Task) => {
-    setTasks([...tasks, task]);
+    setTasks((prev) => [task, ...prev]);
   };
 
-  return { tasks, addTask };
+  const toggleTask = (id: string) => {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task,
+      ),
+    );
+  };
+
+  return { tasks, addTask, toggleTask };
 };

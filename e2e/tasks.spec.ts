@@ -36,6 +36,26 @@ test.describe("Task management", () => {
     await expect(page.getByText(/Nov 30, 2026, 11:15 AM/)).toBeVisible();
   });
 
+  test("should complete a task and show it in the completed tab", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const dialog = await openAddTaskDialog(page);
+    await dialog.getByLabel("Title").fill("Finish me");
+    await dialog.getByRole("button", { name: /create task/i }).click();
+    await expect(dialog).not.toBeVisible();
+
+    await page.getByRole("checkbox").click();
+    await expect(page.getByRole("checkbox")).toBeChecked();
+
+    await page.getByRole("tab", { name: /pending/i }).click();
+    await expect(page.getByText("No pending tasks here")).toBeVisible();
+
+    await page.getByRole("tab", { name: /completed/i }).click();
+    await expect(page.getByText("Finish me")).toBeVisible();
+  });
+
   test("should prevent creating a task without a title", async ({ page }) => {
     await page.goto("/");
 
