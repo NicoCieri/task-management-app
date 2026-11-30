@@ -4,14 +4,12 @@ import type { ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
@@ -20,7 +18,6 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 type ResponsiveModalProps = {
   open: boolean;
   title: ReactNode;
-  description?: ReactNode;
   children: ReactNode;
   onOpenChange: (open: boolean) => void;
 };
@@ -29,7 +26,6 @@ export const ResponsiveModal = ({
   open,
   onOpenChange,
   title,
-  description,
   children,
 }: ResponsiveModalProps) => {
   const isMobile = useIsMobile();
@@ -42,7 +38,6 @@ export const ResponsiveModal = ({
         <SheetContent side="bottom" className="max-h-[90dvh] rounded-t-3xl">
           <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
-            {description && <SheetDescription>{description}</SheetDescription>}
           </SheetHeader>
           <div className="overflow-y-auto px-6 pb-6">{children}</div>
         </SheetContent>
@@ -55,7 +50,6 @@ export const ResponsiveModal = ({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
         {children}
       </DialogContent>

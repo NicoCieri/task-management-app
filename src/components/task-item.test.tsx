@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Task } from "@/types";
 import { TaskItem } from "./task-item";
@@ -16,7 +17,7 @@ describe("TaskItem", () => {
   });
 
   it("renders only the title when there are no optional fields", () => {
-    render(<TaskItem task={baseTask} onToggle={vi.fn()} />);
+    render(<TaskItem task={baseTask} onToggle={vi.fn()} onEdit={vi.fn()} />);
 
     expect(
       screen.getByRole("heading", { name: "Foo Bar" }),
@@ -29,6 +30,7 @@ describe("TaskItem", () => {
       <TaskItem
         task={{ ...baseTask, description: "Foo Baz" }}
         onToggle={vi.fn()}
+        onEdit={vi.fn()}
       />,
     );
 
@@ -40,6 +42,7 @@ describe("TaskItem", () => {
       <TaskItem
         task={{ ...baseTask, deadline: "2026-06-20T10:00:00Z" }}
         onToggle={vi.fn()}
+        onEdit={vi.fn()}
       />,
     );
 
@@ -53,6 +56,7 @@ describe("TaskItem", () => {
       <TaskItem
         task={{ ...baseTask, deadline: "2026-06-10T10:00:00Z" }}
         onToggle={vi.fn()}
+        onEdit={vi.fn()}
       />,
     );
 
@@ -70,6 +74,7 @@ describe("TaskItem", () => {
           deadline: "2026-06-10T10:00:00Z",
         }}
         onToggle={vi.fn()}
+        onEdit={vi.fn()}
       />,
     );
 
@@ -79,7 +84,7 @@ describe("TaskItem", () => {
   });
 
   it("reflects the pending state in the checkbox and title", () => {
-    render(<TaskItem task={baseTask} onToggle={vi.fn()} />);
+    render(<TaskItem task={baseTask} onToggle={vi.fn()} onEdit={vi.fn()} />);
 
     expect(screen.getByRole("checkbox")).not.toBeChecked();
     expect(screen.getByRole("heading", { name: "Foo Bar" })).not.toHaveClass(
@@ -89,7 +94,11 @@ describe("TaskItem", () => {
 
   it("reflects the completed state in the checkbox and title", () => {
     render(
-      <TaskItem task={{ ...baseTask, completed: true }} onToggle={vi.fn()} />,
+      <TaskItem
+        task={{ ...baseTask, completed: true }}
+        onToggle={vi.fn()}
+        onEdit={vi.fn()}
+      />,
     );
 
     expect(screen.getByRole("checkbox")).toBeChecked();
@@ -100,11 +109,37 @@ describe("TaskItem", () => {
 
   it("calls onToggle with the task id when the checkbox is clicked", () => {
     const onToggle = vi.fn();
-    render(<TaskItem task={baseTask} onToggle={onToggle} />);
+    render(<TaskItem task={baseTask} onToggle={onToggle} onEdit={vi.fn()} />);
 
     fireEvent.click(screen.getByRole("checkbox"));
 
     expect(onToggle).toHaveBeenCalledTimes(1);
     expect(onToggle).toHaveBeenCalledWith("1");
+  });
+});
+
+describe("TaskItem actions menu", () => {
+  it("labels the actions button with the task title", () => {
+    render(<TaskItem task={baseTask} onToggle={vi.fn()} onEdit={vi.fn()} />);
+
+    expect(
+      screen.getByRole("button", { name: "Actions for Foo Bar" }),
+    ).toBeInTheDocument();
+  });
+
+  it("calls onEdit with the task when Edit is selected", async () => {
+    const user = userEvent.setup();
+    const onEdit = vi.fn();
+    render(<TaskItem task={baseTask} onToggle={vi.fn()} onEdit={onEdit} />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Foo Bar" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Edit task" }),
+    );
+
+    expect(onEdit).toHaveBeenCalledOnce();
+    expect(onEdit).toHaveBeenCalledWith(baseTask);
   });
 });

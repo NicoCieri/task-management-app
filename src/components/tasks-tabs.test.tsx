@@ -12,7 +12,9 @@ const tasks: Task[] = [
 
 describe("TasksTabs", () => {
   it("shows the count of each tab", () => {
-    render(<TasksTabs tasks={tasks} toggleTask={vi.fn()} />);
+    render(
+      <TasksTabs tasks={tasks} toggleTask={vi.fn()} handleEdit={vi.fn()} />,
+    );
 
     expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("3");
     expect(screen.getByRole("tab", { name: /Pending/ })).toHaveTextContent("2");
@@ -22,7 +24,9 @@ describe("TasksTabs", () => {
   });
 
   it("shows all tasks by default", () => {
-    render(<TasksTabs tasks={tasks} toggleTask={vi.fn()} />);
+    render(
+      <TasksTabs tasks={tasks} toggleTask={vi.fn()} handleEdit={vi.fn()} />,
+    );
 
     expect(screen.getByRole("tab", { name: /All/ })).toHaveAttribute(
       "aria-selected",
@@ -33,7 +37,9 @@ describe("TasksTabs", () => {
 
   it("filters pending tasks", async () => {
     const user = userEvent.setup();
-    render(<TasksTabs tasks={tasks} toggleTask={vi.fn()} />);
+    render(
+      <TasksTabs tasks={tasks} toggleTask={vi.fn()} handleEdit={vi.fn()} />,
+    );
 
     await user.click(screen.getByRole("tab", { name: /Pending/ }));
 
@@ -46,7 +52,9 @@ describe("TasksTabs", () => {
 
   it("filters completed tasks", async () => {
     const user = userEvent.setup();
-    render(<TasksTabs tasks={tasks} toggleTask={vi.fn()} />);
+    render(
+      <TasksTabs tasks={tasks} toggleTask={vi.fn()} handleEdit={vi.fn()} />,
+    );
 
     await user.click(screen.getByRole("tab", { name: /Completed/ }));
 
@@ -58,7 +66,7 @@ describe("TasksTabs", () => {
 
   it("shows a specific empty message per tab", async () => {
     const user = userEvent.setup();
-    render(<TasksTabs tasks={[]} toggleTask={vi.fn()} />);
+    render(<TasksTabs tasks={[]} toggleTask={vi.fn()} handleEdit={vi.fn()} />);
 
     expect(screen.getByText("No tasks yet")).toBeInTheDocument();
 
@@ -72,10 +80,30 @@ describe("TasksTabs", () => {
   it("forwards toggles with the task id", async () => {
     const user = userEvent.setup();
     const toggleTask = vi.fn();
-    render(<TasksTabs tasks={tasks} toggleTask={toggleTask} />);
+    render(
+      <TasksTabs tasks={tasks} toggleTask={toggleTask} handleEdit={vi.fn()} />,
+    );
 
     await user.click(screen.getAllByRole("checkbox")[2]);
 
     expect(toggleTask).toHaveBeenCalledWith("3");
+  });
+
+  it("forwards edits from the filtered tab", async () => {
+    const user = userEvent.setup();
+    const handleEdit = vi.fn();
+    render(
+      <TasksTabs tasks={tasks} toggleTask={vi.fn()} handleEdit={handleEdit} />,
+    );
+
+    await user.click(screen.getByRole("tab", { name: /Completed/ }));
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Done one" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Edit task" }),
+    );
+
+    expect(handleEdit).toHaveBeenCalledWith(tasks[2]);
   });
 });

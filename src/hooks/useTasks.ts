@@ -18,5 +18,9 @@ export const useTasks = () => {
     );
   };
 
-  return { tasks, addTask, toggleTask };
+  const editTask = (id: string, task: Task) => {
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...task } : t)));
+  };
+
+  return { tasks, addTask, toggleTask, editTask };
 };

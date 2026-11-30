@@ -18,9 +18,10 @@ import { createId } from "@/utils/id";
 
 interface TasksFormProps {
   onSubmit: (task: Task) => void;
+  editingTask: Task | null;
 }
 
-export const TasksForm = ({ onSubmit }: TasksFormProps) => {
+export const TasksForm = ({ onSubmit, editingTask }: TasksFormProps) => {
   const {
     register,
     handleSubmit,
@@ -29,7 +30,13 @@ export const TasksForm = ({ onSubmit }: TasksFormProps) => {
     formState: { errors, isSubmitting },
   } = useForm<TaskFormValues>({
     resolver: yupResolver(taskSchema),
-    defaultValues: { title: "", description: "", deadline: "" },
+    defaultValues: editingTask
+      ? {
+          title: editingTask.title,
+          description: editingTask.description || "",
+          deadline: editingTask.deadline || "",
+        }
+      : { title: "", description: "", deadline: "" },
   });
 
   const description = useWatch({ control, name: "description" });
@@ -37,11 +44,11 @@ export const TasksForm = ({ onSubmit }: TasksFormProps) => {
 
   const submit = (values: TaskFormValues) => {
     onSubmit({
-      id: createId(),
+      id: editingTask?.id || createId(),
       title: values.title,
       description: values.description || undefined,
       deadline: values.deadline || undefined,
-      completed: false,
+      completed: editingTask?.completed || false,
     });
     reset();
   };
@@ -85,7 +92,7 @@ export const TasksForm = ({ onSubmit }: TasksFormProps) => {
         </Field>
 
         <Button type="submit" disabled={isSubmitting}>
-          Create task
+          {editingTask ? "Update task" : "Create task"}
         </Button>
       </FieldGroup>
     </form>

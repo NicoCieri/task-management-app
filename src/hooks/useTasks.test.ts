@@ -53,4 +53,30 @@ describe("useTasks", () => {
 
     expect(result.current.tasks).toEqual([taskA]);
   });
+
+  it("edits only the matching task and keeps its position", () => {
+    const { result } = renderHook(() => useTasks());
+    const editedA: Task = {
+      ...taskA,
+      title: "Task A edited",
+      description: "New description",
+    };
+
+    act(() => result.current.addTask(taskA));
+    act(() => result.current.addTask(taskB));
+    act(() => result.current.editTask("a", editedA));
+
+    expect(result.current.tasks).toEqual([taskB, editedA]);
+  });
+
+  it("does not change the list when editing a missing id", () => {
+    const { result } = renderHook(() => useTasks());
+
+    act(() => result.current.addTask(taskA));
+    act(() =>
+      result.current.editTask("missing", { ...taskA, title: "Changed" }),
+    );
+
+    expect(result.current.tasks).toEqual([taskA]);
+  });
 });

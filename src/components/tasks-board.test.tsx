@@ -1,10 +1,29 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { TasksBoard } from "./tasks-board";
 
 vi.mock("@/hooks/useIsMobile", () => ({ useIsMobile: vi.fn() }));
+
+type User = ReturnType<typeof userEvent.setup>;
+
+const createTask = async (user: User, title: string) => {
+  await user.click(screen.getByRole("button", { name: "Add task" }));
+  await user.type(await screen.findByLabelText("Title"), title);
+  await user.click(screen.getByRole("button", { name: "Create task" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+};
+
+const openEditDialog = async (user: User, title: string) => {
+  await user.click(
+    screen.getByRole("button", { name: `Actions for ${title}` }),
+  );
+  await user.click(await screen.findByRole("menuitem", { name: "Edit task" }));
+  return screen.findByRole("dialog", { name: "Edit task" });
+};
 
 describe("TasksBoard", () => {
   beforeEach(() => {
@@ -117,5 +136,104 @@ describe("TasksBoard", () => {
     expect(await screen.findByText("Title is required")).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText("No tasks yet")).toBeInTheDocument();
+  });
+
+  describe("editing tasks", () => {
+    it("opens the edit modal prefilled with the task data", async () => {
+      const user = userEvent.setup();
+      render(<TasksBoard />);
+      await createTask(user, "Original");
+
+      const dialog = await openEditDialog(user, "Original");
+
+      expect(within(dialog).getByLabelText("Title")).toHaveValue("Original");
+      expect(
+        within(dialog).getByRole("button", { name: "Update task" }),
+      ).toBeInTheDocument();
+    });
+
+    it("updates the task in place without adding a new one", async () => {
+      const user = userEvent.setup();
+      render(<TasksBoard />);
+      await createTask(user, "First");
+      await createTask(user, "Original");
+
+      const dialog = await openEditDialog(user, "Original");
+      const title = within(dialog).getByLabelText("Title");
+      await user.clear(title);
+      await user.type(title, "Updated");
+      await user.click(
+        within(dialog).getByRole("button", { name: "Update task" }),
+      );
+
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+      expect(
+        screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
+      ).toEqual(["Updated", "First"]);
+      expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("2");
+    });
+
+    it("keeps a completed task completed after editing it", async () => {
+      const user = userEvent.setup();
+      render(<TasksBoard />);
+      await createTask(user, "Done task");
+      await user.click(screen.getByRole("checkbox"));
+
+      const dialog = await openEditDialog(user, "Done task");
+      await user.type(within(dialog).getByLabelText("Title"), " edited");
+      await user.click(
+        within(dialog).getByRole("button", { name: "Update task" }),
+      );
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+
+      expect(screen.getByRole("checkbox")).toBeChecked();
+      expect(screen.getByRole("tab", { name: /Completed/ })).toHaveTextContent(
+        "1",
+      );
+      expect(
+        screen.getByRole("heading", { name: "Done task edited" }),
+      ).toBeInTheDocument();
+    });
+
+    it("does not change the task when the edit modal is dismissed", async () => {
+      const user = userEvent.setup();
+      render(<TasksBoard />);
+      await createTask(user, "Original");
+
+      const dialog = await openEditDialog(user, "Original");
+      await user.type(within(dialog).getByLabelText("Title"), " discarded");
+      await user.keyboard("{Escape}");
+
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+      expect(
+        screen.getByRole("heading", { name: "Original" }),
+      ).toBeInTheDocument();
+    });
+
+    it("opens an empty add form after editing a task", async () => {
+      const user = userEvent.setup();
+      render(<TasksBoard />);
+      await createTask(user, "Original");
+
+      await openEditDialog(user, "Original");
+      await user.keyboard("{Escape}");
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+
+      await user.click(screen.getByRole("button", { name: "Add task" }));
+      const dialog = await screen.findByRole("dialog", { name: "Add task" });
+
+      expect(within(dialog).getByLabelText("Title")).toHaveValue("");
+      expect(
+        within(dialog).getByRole("button", { name: "Create task" }),
+      ).toBeInTheDocument();
+    });
   });
 });
