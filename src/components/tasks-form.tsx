@@ -85,6 +85,7 @@ export const TasksForm = ({ onSubmit, editingTask }: TasksFormProps) => {
           <Input
             id="deadline"
             type="datetime-local"
+            className="appearance-none [&::-webkit-date-and-time-value]:text-left"
             aria-invalid={!!errors.deadline}
             {...register("deadline")}
           />
