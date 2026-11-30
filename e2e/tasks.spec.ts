@@ -88,6 +88,45 @@ test.describe("Task management", () => {
     await expect(page.getByRole("tab", { name: /all/i })).toContainText("1");
   });
 
+  test("should confirm before deleting a pending task", async ({ page }) => {
+    await page.goto("/");
+
+    const addDialog = await openAddTaskDialog(page);
+    await addDialog.getByLabel("Title").fill("Pending task");
+    await addDialog.getByRole("button", { name: /create task/i }).click();
+    await expect(addDialog).not.toBeVisible();
+
+    await page
+      .getByRole("button", { name: "Actions for Pending task" })
+      .click();
+    await page.getByRole("menuitem", { name: "Delete task" }).click();
+
+    const confirmDialog = page.getByRole("dialog", { name: "Delete task" });
+    await expect(confirmDialog).toBeVisible();
+    await confirmDialog.getByRole("button", { name: "Delete task" }).click();
+
+    await expect(confirmDialog).not.toBeVisible();
+    await expect(page.getByText(/no tasks yet/i)).toBeVisible();
+  });
+
+  test("should delete a completed task without confirmation", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const addDialog = await openAddTaskDialog(page);
+    await addDialog.getByLabel("Title").fill("Done task");
+    await addDialog.getByRole("button", { name: /create task/i }).click();
+    await expect(addDialog).not.toBeVisible();
+
+    await page.getByRole("checkbox").click();
+    await page.getByRole("button", { name: "Actions for Done task" }).click();
+    await page.getByRole("menuitem", { name: "Delete task" }).click();
+
+    await expect(page.getByRole("dialog")).not.toBeVisible();
+    await expect(page.getByText(/no tasks yet/i)).toBeVisible();
+  });
+
   test("should prevent creating a task without a title", async ({ page }) => {
     await page.goto("/");
 

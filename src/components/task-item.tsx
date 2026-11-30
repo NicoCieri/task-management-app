@@ -1,23 +1,23 @@
-import { CalendarClock, EllipsisVertical, Pencil } from "lucide-react";
+import { CalendarClock } from "lucide-react";
 import { Task } from "@/types";
 import { cn } from "@/lib/utils";
 import { formatDeadline, isOverdue } from "@/utils/dates";
 import { Checkbox } from "./ui/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
-import { Button } from "./ui/button";
+import { TaskItemAction } from "./task-item-action";
 
 interface TaskItemProps {
   task: Task;
   onToggle: (id: string) => void;
-  onEdit: (task: Task) => void;
+  onEdit?: (task: Task) => void;
+  onDelete?: (task: Task) => void;
 }
 
-export const TaskItem = ({ task, onToggle, onEdit }: TaskItemProps) => {
+export const TaskItem = ({
+  task,
+  onToggle,
+  onEdit,
+  onDelete,
+}: TaskItemProps) => {
   const overdue =
     !!task.deadline && !task.completed && isOverdue(task.deadline);
 
@@ -59,30 +59,7 @@ export const TaskItem = ({ task, onToggle, onEdit }: TaskItemProps) => {
           )}
         </div>
       </div>
-      <div>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Actions for ${task.title}`}
-              >
-                <EllipsisVertical className="size-4" />
-              </Button>
-            }
-          />
-          <DropdownMenuContent className="w-40" align="start">
-            <DropdownMenuItem
-              onClick={() => onEdit(task)}
-              aria-label="Edit task"
-            >
-              <Pencil className="size-4" />
-              Edit
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+      <TaskItemAction task={task} onEdit={onEdit} onDelete={onDelete} />
     </div>
   );
 };

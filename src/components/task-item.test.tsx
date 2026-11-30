@@ -142,4 +142,41 @@ describe("TaskItem actions menu", () => {
     expect(onEdit).toHaveBeenCalledOnce();
     expect(onEdit).toHaveBeenCalledWith(baseTask);
   });
+
+  it("calls onDelete with the task when Delete is selected", async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn();
+    render(
+      <TaskItem
+        task={baseTask}
+        onToggle={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={onDelete}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Foo Bar" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Delete task" }),
+    );
+
+    expect(onDelete).toHaveBeenCalledOnce();
+    expect(onDelete).toHaveBeenCalledWith(baseTask);
+  });
+
+  it("hides the Delete option when onDelete is not provided", async () => {
+    const user = userEvent.setup();
+    render(<TaskItem task={baseTask} onToggle={vi.fn()} onEdit={vi.fn()} />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Foo Bar" }),
+    );
+    await screen.findByRole("menuitem", { name: "Edit task" });
+
+    expect(
+      screen.queryByRole("menuitem", { name: "Delete task" }),
+    ).not.toBeInTheDocument();
+  });
 });

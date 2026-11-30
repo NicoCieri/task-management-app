@@ -236,4 +236,112 @@ describe("TasksBoard", () => {
       ).toBeInTheDocument();
     });
   });
+
+  describe("deleting tasks", () => {
+    const selectDelete = async (user: User, title: string) => {
+      await user.click(
+        screen.getByRole("button", { name: `Actions for ${title}` }),
+      );
+      await user.click(
+        await screen.findByRole("menuitem", { name: "Delete task" }),
+      );
+    };
+
+    it("asks for confirmation before deleting a pending task", async () => {
+      const user = userEvent.setup();
+      render(<TasksBoard />);
+      await createTask(user, "Pending task");
+
+      await selectDelete(user, "Pending task");
+      const dialog = await screen.findByRole("dialog", {
+        name: "Delete task",
+      });
+      await user.click(
+        within(dialog).getByRole("button", { name: "Delete task" }),
+      );
+
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+      expect(screen.getByText("No tasks yet")).toBeInTheDocument();
+    });
+
+    it("keeps the pending task when the deletion is cancelled", async () => {
+      const user = userEvent.setup();
+      render(<TasksBoard />);
+      await createTask(user, "Pending task");
+
+      await selectDelete(user, "Pending task");
+      const dialog = await screen.findByRole("dialog", {
+        name: "Delete task",
+      });
+      await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+      expect(
+        screen.getByRole("heading", { name: "Pending task" }),
+      ).toBeInTheDocument();
+    });
+
+    it("keeps the pending task when the confirmation is dismissed", async () => {
+      const user = userEvent.setup();
+      render(<TasksBoard />);
+      await createTask(user, "Pending task");
+
+      await selectDelete(user, "Pending task");
+      await screen.findByRole("dialog", { name: "Delete task" });
+      await user.keyboard("{Escape}");
+
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+      expect(
+        screen.getByRole("heading", { name: "Pending task" }),
+      ).toBeInTheDocument();
+    });
+
+    it("deletes a completed task without asking for confirmation", async () => {
+      const user = userEvent.setup();
+      render(<TasksBoard />);
+      await createTask(user, "Done task");
+      await user.click(screen.getByRole("checkbox"));
+
+      await selectDelete(user, "Done task");
+
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("heading", { name: "Done task" }),
+        ).not.toBeInTheDocument(),
+      );
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(screen.getByText("No tasks yet")).toBeInTheDocument();
+    });
+
+    it("deletes only the selected task", async () => {
+      const user = userEvent.setup();
+      render(<TasksBoard />);
+      await createTask(user, "Keep me");
+      await createTask(user, "Remove me");
+
+      await selectDelete(user, "Remove me");
+      const dialog = await screen.findByRole("dialog", {
+        name: "Delete task",
+      });
+      await user.click(
+        within(dialog).getByRole("button", { name: "Delete task" }),
+      );
+
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("heading", { name: "Remove me" }),
+        ).not.toBeInTheDocument(),
+      );
+      expect(
+        screen.getByRole("heading", { name: "Keep me" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("1");
+    });
+  });
 });

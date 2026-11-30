@@ -79,4 +79,23 @@ describe("useTasks", () => {
 
     expect(result.current.tasks).toEqual([taskA]);
   });
+
+  it("deletes only the matching task", () => {
+    const { result } = renderHook(() => useTasks());
+
+    act(() => result.current.addTask(taskA));
+    act(() => result.current.addTask(taskB));
+    act(() => result.current.deleteTask("a"));
+
+    expect(result.current.tasks).toEqual([taskB]);
+  });
+
+  it("does not change the list when deleting a missing id", () => {
+    const { result } = renderHook(() => useTasks());
+
+    act(() => result.current.addTask(taskA));
+    act(() => result.current.deleteTask("missing"));
+
+    expect(result.current.tasks).toEqual([taskA]);
+  });
 });
