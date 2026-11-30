@@ -140,3 +140,52 @@ test.describe("Task management", () => {
     await expect(dialog).toBeVisible();
   });
 });
+
+test.describe("Task persistence", () => {
+  test("keeps tasks and their status after reloading", async ({ page }) => {
+    await page.goto("/");
+
+    const dialog = await openAddTaskDialog(page);
+    await dialog.getByLabel("Title").fill("Persisted task");
+    await dialog.getByLabel("Description").fill("Survives a reload");
+    await dialog.getByRole("button", { name: /create task/i }).click();
+    await expect(dialog).not.toBeVisible();
+
+    await page.getByRole("checkbox").click();
+    await expect(page.getByRole("checkbox")).toBeChecked();
+
+    await page.reload();
+
+    await expect(page.getByText("Persisted task")).toBeVisible();
+    await expect(page.getByText("Survives a reload")).toBeVisible();
+    await expect(page.getByRole("checkbox")).toBeChecked();
+
+    await page.getByRole("tab", { name: /completed/i }).click();
+    await expect(
+      page
+        .getByRole("tabpanel", { name: /completed/i })
+        .getByText("Persisted task"),
+    ).toBeVisible();
+  });
+
+  test("does not restore deleted tasks after reloading", async ({ page }) => {
+    await page.goto("/");
+
+    const dialog = await openAddTaskDialog(page);
+    await dialog.getByLabel("Title").fill("Temporary task");
+    await dialog.getByRole("button", { name: /create task/i }).click();
+    await expect(dialog).not.toBeVisible();
+
+    await page.getByRole("checkbox").click();
+    await page
+      .getByRole("button", { name: "Actions for Temporary task" })
+      .click();
+    await page.getByRole("menuitem", { name: "Delete task" }).click();
+    await expect(page.getByText(/no tasks yet/i)).toBeVisible();
+
+    await page.reload();
+
+    await expect(page.getByText(/no tasks yet/i)).toBeVisible();
+    await expect(page.getByText("Temporary task")).not.toBeVisible();
+  });
+});

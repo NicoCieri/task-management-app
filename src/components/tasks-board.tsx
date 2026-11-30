@@ -11,7 +11,8 @@ import { TasksTabs } from "./tasks-tabs";
 import { TaskDeleteConfirm } from "./task-delete-confirm";
 
 export const TasksBoard = () => {
-  const { tasks, addTask, toggleTask, editTask, deleteTask } = useTasks();
+  const { tasks, addTask, toggleTask, editTask, deleteTask, isLoading } =
+    useTasks();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null);
@@ -60,12 +61,14 @@ export const TasksBoard = () => {
         </Button>
       </div>
 
-      <TasksTabs
-        tasks={tasks}
-        toggleTask={toggleTask}
-        handleEdit={handleEdit}
-        handleDelete={handleDeleteRequest}
-      />
+      {!isLoading && (
+        <TasksTabs
+          tasks={tasks}
+          toggleTask={toggleTask}
+          handleEdit={handleEdit}
+          handleDelete={handleDeleteRequest}
+        />
+      )}
 
       <ResponsiveModal
         title={editingTask ? "Edit task" : "Add task"}

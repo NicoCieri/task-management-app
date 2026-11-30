@@ -98,4 +98,14 @@ describe("useTasks", () => {
 
     expect(result.current.tasks).toEqual([taskA]);
   });
+
+  it("restores tasks after remounting", () => {
+    const first = renderHook(() => useTasks());
+    act(() => first.result.current.addTask(taskA));
+    first.unmount();
+
+    const { result } = renderHook(() => useTasks());
+
+    expect(result.current.tasks).toEqual([taskA]);
+  });
 });

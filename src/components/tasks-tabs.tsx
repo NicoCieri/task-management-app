@@ -20,7 +20,10 @@ export const TasksTabs = ({
   const completedTasks = tasks.filter((task) => task.completed);
 
   return (
-    <Tabs defaultValue="all" className="w-full mt-4">
+    <Tabs
+      defaultValue="all"
+      className="w-full mt-4 animate-in fade-in duration-500 ease-out motion-reduce:animate-none"
+    >
       <TabsList className="bg-white w-full">
         <TabsTrigger value="all" className="group">
           All <TabCountBadge count={tasks.length} />

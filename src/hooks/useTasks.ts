@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { Task } from "@/types";
+import { useLocalStorage } from "./useLocalStorage";
 
 export const useTasks = () => {
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [tasks, setTasks, isLoading] = useLocalStorage<Task[]>("tasks", []);
 
   const addTask = (task: Task) => {
     setTasks((prev) => [task, ...prev]);
@@ -26,5 +26,5 @@ export const useTasks = () => {
     setTasks((prev) => prev.filter((task) => task.id !== id));
   };
 
-  return { tasks, addTask, toggleTask, editTask, deleteTask };
+  return { tasks, addTask, toggleTask, editTask, deleteTask, isLoading };
 };
