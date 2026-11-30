@@ -161,7 +161,11 @@ test.describe("Task persistence", () => {
     await expect(page.getByRole("checkbox")).toBeChecked();
 
     await page.getByRole("tab", { name: /completed/i }).click();
-    await expect(page.getByText("Persisted task")).toBeVisible();
+    await expect(
+      page
+        .getByRole("tabpanel", { name: /completed/i })
+        .getByText("Persisted task"),
+    ).toBeVisible();
   });
 
   test("does not restore deleted tasks after reloading", async ({ page }) => {
