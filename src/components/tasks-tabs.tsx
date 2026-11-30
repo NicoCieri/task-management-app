@@ -22,7 +22,7 @@ export const TasksTabs = ({
   return (
     <Tabs
       defaultValue="all"
-      className="w-full mt-4 animate-in fade-in duration-500 ease-out motion-reduce:animate-none"
+      className="w-full flex-1 mt-4 animate-in fade-in duration-500 ease-out motion-reduce:animate-none"
     >
       <TabsList className="bg-white w-full">
         <TabsTrigger value="all" className="group">
@@ -36,7 +36,7 @@ export const TasksTabs = ({
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent value="all">
+      <TabsContent value="all" className="flex flex-col">
         <TasksList
           tasks={tasks}
           emptyMessage="No tasks yet"
@@ -46,7 +46,7 @@ export const TasksTabs = ({
         />
       </TabsContent>
 
-      <TabsContent value="pending">
+      <TabsContent value="pending" className="flex flex-col">
         <TasksList
           tasks={pendingTasks}
           emptyMessage="No pending tasks here"
@@ -56,7 +56,7 @@ export const TasksTabs = ({
         />
       </TabsContent>
 
-      <TabsContent value="completed">
+      <TabsContent value="completed" className="flex flex-col">
         <TasksList
           tasks={completedTasks}
           emptyMessage="No completed tasks yet"
