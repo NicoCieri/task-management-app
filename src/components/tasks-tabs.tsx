@@ -1,6 +1,6 @@
 import { TabCountBadge } from "./tab-count-badge";
 import { TasksList } from "./tasks-list";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Task } from "@/types";
 
 interface TasksTabsProps {
