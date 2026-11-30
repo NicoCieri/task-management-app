@@ -10,12 +10,28 @@ import { useTasks } from "@/hooks/useTasks";
 import { TasksTabs } from "./tasks-tabs";
 
 export const TasksBoard = () => {
-  const { tasks, addTask, toggleTask } = useTasks();
+  const { tasks, addTask, toggleTask, editTask } = useTasks();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
 
   const handleSubmit = (task: Task) => {
-    addTask(task);
+    if (editingTask) {
+      editTask(editingTask.id, task);
+    } else {
+      addTask(task);
+    }
     setDialogOpen(false);
+    setEditingTask(null);
+  };
+
+  const handleAdd = () => {
+    setEditingTask(null);
+    setDialogOpen(true);
+  };
+
+  const handleEdit = (task: Task) => {
+    setEditingTask(task);
+    setDialogOpen(true);
   };
 
   return (
@@ -25,21 +41,24 @@ export const TasksBoard = () => {
           to-do list
         </h1>
 
-        <Button onClick={() => setDialogOpen(true)} size="lg">
+        <Button onClick={handleAdd} size="lg">
           <Plus /> Add task
         </Button>
       </div>
 
       <ResponsiveModal
-        title="Add task"
-        description="Add a new task to your to-do list"
+        title={editingTask ? "Edit task" : "Add task"}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
       >
-        <TasksForm onSubmit={handleSubmit} />
+        <TasksForm onSubmit={handleSubmit} editingTask={editingTask} />
       </ResponsiveModal>
 
-      <TasksTabs tasks={tasks} toggleTask={toggleTask} />
+      <TasksTabs
+        tasks={tasks}
+        toggleTask={toggleTask}
+        handleEdit={handleEdit}
+      />
     </div>
   );
 };

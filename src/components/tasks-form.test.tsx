@@ -2,13 +2,22 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DESCRIPTION_MAX_LENGTH } from "@/constants";
+import { Task } from "@/types";
 import { TasksForm } from "./tasks-form";
 
-const setup = () => {
+const setup = (editingTask: Task | null = null) => {
   const onSubmit = vi.fn();
   const user = userEvent.setup();
-  render(<TasksForm onSubmit={onSubmit} />);
+  render(<TasksForm onSubmit={onSubmit} editingTask={editingTask} />);
   return { onSubmit, user };
+};
+
+const editingTask: Task = {
+  id: "task-1",
+  title: "Send challenge",
+  description: "Cover the form",
+  deadline: "2026-12-01T10:30",
+  completed: true,
 };
 
 const submitButton = () => screen.getByRole("button", { name: "Create task" });
@@ -83,5 +92,60 @@ describe("TasksForm", () => {
     expect(screen.getByText(`0/${DESCRIPTION_MAX_LENGTH}`)).toBeInTheDocument();
     await user.type(screen.getByLabelText("Description"), "Hello");
     expect(screen.getByText(`5/${DESCRIPTION_MAX_LENGTH}`)).toBeInTheDocument();
+  });
+
+  describe("when editing a task", () => {
+    it("prefills the fields and shows the update button", () => {
+      setup(editingTask);
+
+      expect(screen.getByLabelText("Title")).toHaveValue("Send challenge");
+      expect(screen.getByLabelText("Description")).toHaveValue(
+        "Cover the form",
+      );
+      expect(screen.getByLabelText("Deadline")).toHaveValue("2026-12-01T10:30");
+      expect(
+        screen.getByRole("button", { name: "Update task" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Create task" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("prefills empty optional fields with empty values", () => {
+      setup({ id: "task-2", title: "Only title", completed: false });
+
+      expect(screen.getByLabelText("Title")).toHaveValue("Only title");
+      expect(screen.getByLabelText("Description")).toHaveValue("");
+      expect(screen.getByLabelText("Deadline")).toHaveValue("");
+    });
+
+    it("submits the changes keeping the id and completed state", async () => {
+      const { onSubmit, user } = setup(editingTask);
+
+      const title = screen.getByLabelText("Title");
+      await user.clear(title);
+      await user.type(title, "Send updated challenge");
+      await user.clear(screen.getByLabelText("Description"));
+      await user.click(screen.getByRole("button", { name: "Update task" }));
+
+      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(onSubmit).toHaveBeenCalledWith({
+        id: "task-1",
+        title: "Send updated challenge",
+        description: undefined,
+        deadline: "2026-12-01T10:30",
+        completed: true,
+      });
+    });
+
+    it("does not submit when the title is cleared", async () => {
+      const { onSubmit, user } = setup(editingTask);
+
+      await user.clear(screen.getByLabelText("Title"));
+      await user.click(screen.getByRole("button", { name: "Update task" }));
+
+      expect(await screen.findByText("Title is required")).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
   });
 });

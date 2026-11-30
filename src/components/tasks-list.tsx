@@ -6,12 +6,14 @@ interface TasksListProps {
   tasks: Task[];
   emptyMessage?: string;
   toggleTask: (id: string) => void;
+  handleEdit: (task: Task) => void;
 }
 
 export const TasksList = ({
   tasks,
   emptyMessage = "No tasks yet",
   toggleTask,
+  handleEdit,
 }: TasksListProps) => {
   if (tasks.length === 0) {
     return (
@@ -27,7 +29,12 @@ export const TasksList = ({
   return (
     <div className="gap-2 flex flex-col">
       {tasks.map((task) => (
-        <TaskItem key={task.id} task={task} onToggle={toggleTask} />
+        <TaskItem
+          key={task.id}
+          task={task}
+          onToggle={toggleTask}
+          onEdit={handleEdit}
+        />
       ))}
     </div>
   );

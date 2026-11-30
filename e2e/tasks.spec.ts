@@ -56,6 +56,38 @@ test.describe("Task management", () => {
     await expect(page.getByText("Finish me")).toBeVisible();
   });
 
+  test("should edit an existing task", async ({ page }) => {
+    await page.goto("/");
+
+    const addDialog = await openAddTaskDialog(page);
+    await addDialog.getByLabel("Title").fill("Draft task");
+    await addDialog.getByLabel("Description").fill("Old description");
+    await addDialog.getByRole("button", { name: /create task/i }).click();
+    await expect(addDialog).not.toBeVisible();
+
+    await page.getByRole("button", { name: "Actions for Draft task" }).click();
+    await page.getByRole("menuitem", { name: "Edit task" }).click();
+
+    const editDialog = page.getByRole("dialog", { name: "Edit task" });
+    await expect(editDialog).toBeVisible();
+    await expect(editDialog.getByLabel("Title")).toHaveValue("Draft task");
+    await expect(editDialog.getByLabel("Description")).toHaveValue(
+      "Old description",
+    );
+
+    await editDialog.getByLabel("Title").fill("Final task");
+    await editDialog.getByLabel("Description").fill("New description");
+    await editDialog.getByRole("button", { name: /update task/i }).click();
+
+    await expect(editDialog).not.toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Final task" }),
+    ).toBeVisible();
+    await expect(page.getByText("New description")).toBeVisible();
+    await expect(page.getByText("Draft task")).not.toBeVisible();
+    await expect(page.getByRole("tab", { name: /all/i })).toContainText("1");
+  });
+
   test("should prevent creating a task without a title", async ({ page }) => {
     await page.goto("/");
 
