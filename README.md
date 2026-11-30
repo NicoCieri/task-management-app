@@ -1,6 +1,23 @@
 # Task Management App
 
-A simple task management app built with Next.js and TypeScript.
+A simple to-do list app built with Next.js and TypeScript.
+The app was developed with a strong focus on usability and accessibility, paying particular attention to ARIA attributes, keyboard navigation and accessible interactions. The interface follows a mobile-first approach, prioritizing simplicity, clarity and an intuitive user experience across devices.
+
+## Features
+
+- Create, edit and delete tasks.
+- Add optional descriptions and deadlines (date and time).
+- Mark tasks as completed or reopen them.
+- Filter tasks by All, Pending and Completed.
+- Persist tasks using browser local storage.
+- Confirmation dialog before deleting pending tasks.
+- Conformiation message after a successfull action is completed.
+- Responsive, mobile-first interface.
+- Accessible interactions with keyboard navigation and ARIA attributes.
+
+## Demo
+
+[Live application](https://to-do-list-alpha-six-42.vercel.app/)
 
 ## Tech Stack
 
@@ -8,6 +25,7 @@ A simple task management app built with Next.js and TypeScript.
 - React 19
 - TypeScript
 - Tailwind CSS 4
+- shadcn/ui
 - pnpm
 
 ## Getting Started
@@ -59,6 +77,17 @@ The app will be available at [http://localhost:3000](http://localhost:3000).
 Unit and component tests are colocated with the source code. End-to-end tests are located in the `e2e/` directory.
 
 Coverage reports are generated in the `coverage/` directory.
+
+## Continuous Integration
+
+GitHub Actions runs automated checks on pull requests and pushes to `main`, including:
+
+- Prettier formatting checks.
+- ESLint.
+- TypeScript type checking.
+- Unit and component tests.
+- End-to-end tests with Playwright.
+- Production build validation.
 
 ## Git Hooks
 
