@@ -7,8 +7,10 @@ import { useState } from "react";
 import { ResponsiveModal } from "@/components/responsive-modal";
 import { Task } from "@/types";
 import { useTasks } from "@/hooks/useTasks";
+import { toast } from "@/components/ui/toast";
 import { TasksTabs } from "./tasks-tabs";
 import { TaskDeleteConfirm } from "./task-delete-confirm";
+import { TasksBoardHeading } from "./tasks-board-heading";
 
 export const TasksBoard = () => {
   const { tasks, addTask, toggleTask, editTask, deleteTask, isLoading } =
@@ -20,8 +22,10 @@ export const TasksBoard = () => {
   const handleSubmit = (task: Task) => {
     if (editingTask) {
       editTask(editingTask.id, task);
+      toast.add({ title: "Task updated", type: "success" });
     } else {
       addTask(task);
+      toast.add({ title: "Task added", type: "success" });
     }
     setDialogOpen(false);
     setEditingTask(null);
@@ -37,26 +41,29 @@ export const TasksBoard = () => {
     setDialogOpen(true);
   };
 
+  const removeTask = (id: string) => {
+    deleteTask(id);
+    toast.add({ title: "Task deleted", type: "success" });
+  };
+
   const handleDelete = () => {
     if (deletingTaskId) {
-      deleteTask(deletingTaskId);
+      removeTask(deletingTaskId);
       setDeletingTaskId(null);
     }
   };
 
   const handleDeleteRequest = (task: Task) => {
-    if (task.completed) deleteTask(task.id);
+    if (task.completed) removeTask(task.id);
     else setDeletingTaskId(task.id);
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10">
-      <div className="flex items-center justify-between">
-        <h1 className=" text-3xl sm:text-4xl font-bold text-primary">
-          to-do list
-        </h1>
+    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-4 sm:py-8">
+      <div className="flex items-end justify-between">
+        <TasksBoardHeading />
 
-        <Button onClick={handleAdd} size="lg">
+        <Button onClick={handleAdd}>
           <Plus /> Add task
         </Button>
       </div>

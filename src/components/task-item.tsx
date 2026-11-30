@@ -2,7 +2,7 @@ import { CalendarClock } from "lucide-react";
 import { Task } from "@/types";
 import { cn } from "@/lib/utils";
 import { formatDeadline, isOverdue } from "@/utils/dates";
-import { Checkbox } from "./ui/checkbox";
+import { Checkbox } from "@/components/ui/checkbox";
 import { TaskItemAction } from "./task-item-action";
 
 interface TaskItemProps {

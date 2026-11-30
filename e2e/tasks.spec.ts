@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const openAddTaskDialog = async (page: Page) => {
   const addButton = page.getByRole("button", { name: /add task/i });
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("dialog", { name: "Add task" });
 
   await addButton.click();
   await expect(dialog).toBeVisible();
@@ -123,7 +123,9 @@ test.describe("Task management", () => {
     await page.getByRole("button", { name: "Actions for Done task" }).click();
     await page.getByRole("menuitem", { name: "Delete task" }).click();
 
-    await expect(page.getByRole("dialog")).not.toBeVisible();
+    await expect(
+      page.getByRole("dialog", { name: "Delete task" }),
+    ).not.toBeVisible();
     await expect(page.getByText(/no tasks yet/i)).toBeVisible();
   });
 
