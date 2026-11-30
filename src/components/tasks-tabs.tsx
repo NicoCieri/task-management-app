@@ -6,13 +6,15 @@ import { Task } from "@/types";
 interface TasksTabsProps {
   tasks: Task[];
   toggleTask: (id: string) => void;
-  handleEdit: (task: Task) => void;
+  handleEdit?: (task: Task) => void;
+  handleDelete?: (task: Task) => void;
 }
 
 export const TasksTabs = ({
   tasks,
   toggleTask,
   handleEdit,
+  handleDelete,
 }: TasksTabsProps) => {
   const pendingTasks = tasks.filter((task) => !task.completed);
   const completedTasks = tasks.filter((task) => task.completed);
@@ -37,6 +39,7 @@ export const TasksTabs = ({
           emptyMessage="No tasks yet"
           toggleTask={toggleTask}
           handleEdit={handleEdit}
+          handleDelete={handleDelete}
         />
       </TabsContent>
 
@@ -46,6 +49,7 @@ export const TasksTabs = ({
           emptyMessage="No pending tasks here"
           toggleTask={toggleTask}
           handleEdit={handleEdit}
+          handleDelete={handleDelete}
         />
       </TabsContent>
 
@@ -55,6 +59,7 @@ export const TasksTabs = ({
           emptyMessage="No completed tasks yet"
           toggleTask={toggleTask}
           handleEdit={handleEdit}
+          handleDelete={handleDelete}
         />
       </TabsContent>
     </Tabs>

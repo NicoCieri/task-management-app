@@ -22,5 +22,9 @@ export const useTasks = () => {
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...task } : t)));
   };
 
-  return { tasks, addTask, toggleTask, editTask };
+  const deleteTask = (id: string) => {
+    setTasks((prev) => prev.filter((task) => task.id !== id));
+  };
+
+  return { tasks, addTask, toggleTask, editTask, deleteTask };
 };

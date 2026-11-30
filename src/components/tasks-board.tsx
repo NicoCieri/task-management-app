@@ -8,11 +8,13 @@ import { ResponsiveModal } from "@/components/responsive-modal";
 import { Task } from "@/types";
 import { useTasks } from "@/hooks/useTasks";
 import { TasksTabs } from "./tasks-tabs";
+import { TaskDeleteConfirm } from "./task-delete-confirm";
 
 export const TasksBoard = () => {
-  const { tasks, addTask, toggleTask, editTask } = useTasks();
+  const { tasks, addTask, toggleTask, editTask, deleteTask } = useTasks();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null);
 
   const handleSubmit = (task: Task) => {
     if (editingTask) {
@@ -34,6 +36,18 @@ export const TasksBoard = () => {
     setDialogOpen(true);
   };
 
+  const handleDelete = () => {
+    if (deletingTaskId) {
+      deleteTask(deletingTaskId);
+      setDeletingTaskId(null);
+    }
+  };
+
+  const handleDeleteRequest = (task: Task) => {
+    if (task.completed) deleteTask(task.id);
+    else setDeletingTaskId(task.id);
+  };
+
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10">
       <div className="flex items-center justify-between">
@@ -46,6 +60,13 @@ export const TasksBoard = () => {
         </Button>
       </div>
 
+      <TasksTabs
+        tasks={tasks}
+        toggleTask={toggleTask}
+        handleEdit={handleEdit}
+        handleDelete={handleDeleteRequest}
+      />
+
       <ResponsiveModal
         title={editingTask ? "Edit task" : "Add task"}
         open={dialogOpen}
@@ -54,11 +75,16 @@ export const TasksBoard = () => {
         <TasksForm onSubmit={handleSubmit} editingTask={editingTask} />
       </ResponsiveModal>
 
-      <TasksTabs
-        tasks={tasks}
-        toggleTask={toggleTask}
-        handleEdit={handleEdit}
-      />
+      <ResponsiveModal
+        title="Delete task"
+        open={!!deletingTaskId}
+        onOpenChange={() => setDeletingTaskId(null)}
+      >
+        <TaskDeleteConfirm
+          onCancel={() => setDeletingTaskId(null)}
+          onDelete={handleDelete}
+        />
+      </ResponsiveModal>
     </div>
   );
 };

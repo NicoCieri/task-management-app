@@ -6,7 +6,8 @@ interface TasksListProps {
   tasks: Task[];
   emptyMessage?: string;
   toggleTask: (id: string) => void;
-  handleEdit: (task: Task) => void;
+  handleEdit?: (task: Task) => void;
+  handleDelete?: (task: Task) => void;
 }
 
 export const TasksList = ({
@@ -14,6 +15,7 @@ export const TasksList = ({
   emptyMessage = "No tasks yet",
   toggleTask,
   handleEdit,
+  handleDelete,
 }: TasksListProps) => {
   if (tasks.length === 0) {
     return (
@@ -34,6 +36,7 @@ export const TasksList = ({
           task={task}
           onToggle={toggleTask}
           onEdit={handleEdit}
+          onDelete={handleDelete}
         />
       ))}
     </div>

@@ -91,7 +91,7 @@ export const TasksForm = ({ onSubmit, editingTask }: TasksFormProps) => {
           <FieldError errors={[errors.deadline]} />
         </Field>
 
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" size="lg" disabled={isSubmitting}>
           {editingTask ? "Update task" : "Create task"}
         </Button>
       </FieldGroup>
